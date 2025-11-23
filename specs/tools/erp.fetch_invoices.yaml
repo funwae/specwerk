@@ -1,0 +1,28 @@
+tool:
+  name: "erp.fetch_invoices"
+  description: "Fetch invoices from AcmeERP by date range."
+  language: "python"
+  host: "docker"
+  transport: "http"
+  input_schema:
+    type: object
+    properties:
+      date:
+        type: string
+        format: date
+    required: ["date"]
+  output_schema:
+    type: array
+    items:
+      type: object
+      properties:
+        id: { type: string }
+        customer: { type: string }
+        amount: { type: number }
+        due_date: { type: string, format: date }
+      required: ["id", "customer", "amount", "due_date"]
+  security:
+    auth: "env_api_key"
+    secrets:
+      - "ACME_ERP_API_KEY"
+

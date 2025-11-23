@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-specwerkBg text-specwerkBlack;
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
+}
+
+/* Simple scrollbars (optional) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.23);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

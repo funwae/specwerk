@@ -1,0 +1,28 @@
+tool:
+  name: "bank.fetch_payments"
+  description: "Fetch payment transactions from bank API by date."
+  language: "python"
+  host: "docker"
+  transport: "http"
+  input_schema:
+    type: object
+    properties:
+      date:
+        type: string
+        format: date
+    required: ["date"]
+  output_schema:
+    type: array
+    items:
+      type: object
+      properties:
+        id: { type: string }
+        invoice_id: { type: string }
+        amount: { type: number }
+        date: { type: string, format: date }
+      required: ["id", "invoice_id", "amount", "date"]
+  security:
+    auth: "env_api_key"
+    secrets:
+      - "BANK_API_KEY"
+

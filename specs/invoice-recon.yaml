@@ -1,0 +1,86 @@
+workflow:
+  name: "invoice_reconciliation"
+  description: "Daily reconciliation of fake ERP invoices vs bank payments."
+  schedule: "manual"
+  parameters:
+    - name: "date"
+      type: "string"
+      format: "date"
+      required: true
+  steps:
+    - id: fetch_invoices
+      type: tool
+      tool: "demo.fetch_invoices"
+      params:
+        date: "{{ parameters.date }}"
+
+    - id: fetch_payments
+      type: tool
+      tool: "demo.fetch_payments"
+      params:
+        date: "{{ parameters.date }}"
+
+    - id: reconcile
+      type: code
+      function: "specwerk.workflows.invoice_recon.match_invoices"
+      input_from:
+        - fetch_invoices
+        - fetch_payments
+
+    - id: summarize
+      type: agent
+      agent: "default_agent"
+      input_from:
+        - reconcile
+      prompt_template: |
+        You are an accounting assistant.
+
+        Here is today's reconciliation result as JSON:
+
+        {{ steps.reconcile.output | to_json }}
+
+        Write a clear summary for the finance team:
+        - totals
+        - unmatched invoices
+        - unmatched payments
+
+        Keep it under 150 words.
+
+    - id: notify
+      type: tool
+      tool: "demo.slack_post_message"
+      params:
+        channel: "#finance-recon"
+        text: "{{ steps.summarize.output.text }}"
+
+agent:
+  name: "default_agent"
+  description: "General-purpose workflow assistant."
+  model:
+    provider: "openai"
+    model_id: "gpt-4"
+    api_key: "YOUR_OPENAI_API_KEY_HERE"
+  max_tokens: 512
+  temperature: 0.2
+  max_steps: 1
+
+tools:
+  - name: "demo.fetch_invoices"
+    type: "internal"
+    function: "specwerk.workflows.demo_tools.fetch_invoices"
+
+  - name: "demo.fetch_payments"
+    type: "internal"
+    function: "specwerk.workflows.demo_tools.fetch_payments"
+
+  - name: "demo.slack_post_message"
+    type: "internal"
+    function: "specwerk.workflows.demo_tools.slack_post_message"
+
+logging:
+  run_log_path: "runs/invoice-recon/"
+  redact:
+    - "customer_email"
+  record_agent_prompts: true
+  record_agent_responses: true
+
